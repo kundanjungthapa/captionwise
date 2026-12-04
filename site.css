@@ -1,0 +1,69 @@
+/* CaptionWise site: same tokens as the sidebar (design/redesign-v5). Mobile first; night follows the device. */
+:root { --page: #F5F6F8; --card: #FFFFFF; --line: #E8EAED; --ink: #2B2D31; --ink-2: #5B606A; --ink-3: #8D929B;
+  --blue: #2A72D0; --blue-soft: #EDF3FC; --blue-line: #C9DBF4; --on-blue: #FFFFFF; --amber: #F2B544; }
+@media (prefers-color-scheme: dark) {
+  :root { --page: #16171A; --card: #1E2024; --line: #2D3036; --ink: #E7E8EB; --ink-2: #AEB2B9; --ink-3: #7D828B;
+    --blue: #6AA5EE; --blue-soft: #1C283A; --blue-line: #2E4565; --on-blue: #0F1620; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 16px/1.6 'DM Sans', Roboto, Arial, sans-serif; color: var(--ink); background: var(--page); }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--blue); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+
+header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+header .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 58px; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
+.brand img { width: 28px; height: 28px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav a { color: var(--ink-2); text-decoration: none; font-size: 14.5px; padding: 6px 10px; border-radius: 8px; }
+nav a:hover, nav a[aria-current] { color: var(--ink); background: var(--page); }
+
+.hero { padding-top: 40px; padding-bottom: 24px; display: grid; gap: 28px; align-items: center; }
+.hero h1 { font-size: 32px; line-height: 1.18; margin: 0 0 14px; letter-spacing: -.4px; }
+.hero p { font-size: 17.5px; color: var(--ink-2); margin: 0 0 22px; }
+.hero .shot { justify-self: center; width: 280px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0,0,0,.10); }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 20px; border-radius: 10px;
+  font-weight: 600; font-size: 15.5px; text-decoration: none; border: 1px solid var(--blue); }
+.btn.pri { background: var(--blue); color: var(--on-blue); }
+.btn.sec { color: var(--blue); background: var(--card); border-color: var(--blue-line); }
+.soon { font-size: 14px; color: var(--ink-3); }
+
+section { padding: 26px 0; }
+h2 { font-size: 24px; line-height: 1.25; margin: 0 0 14px; letter-spacing: -.2px; }
+h3 { font-size: 17px; margin: 0 0 6px; }
+.cards { display: grid; gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.num { width: 30px; height: 30px; border-radius: 8px; background: var(--blue-soft); color: var(--blue); font-weight: 700; display: flex;
+  align-items: center; justify-content: center; margin-bottom: 10px; }
+.trio { display: grid; gap: 18px; }
+.trio figure { margin: 0; }
+.trio img { border-radius: 10px; border: 1px solid var(--line); width: 100%; max-width: 280px; margin: 0 auto; }
+.trio figcaption { text-align: center; font-size: 14px; color: var(--ink-2); margin-top: 8px; }
+.trust { background: var(--blue-soft); border: 1px solid var(--blue-line); border-radius: 12px; padding: 18px 20px; }
+.trust ul { margin: 0; padding-left: 20px; }
+.trust li { margin: 6px 0; }
+
+main.doc { max-width: 760px; padding-top: 28px; padding-bottom: 48px; }
+main.doc h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 12px; }
+main.doc h2 { font-size: 20px; margin: 30px 0 8px; }
+.lead { font-size: 17px; color: var(--ink-2); }
+.meta { color: var(--ink-2); font-size: 14px; }
+li { margin: 4px 0; }
+details { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 8px 0; background: var(--card); }
+summary { cursor: pointer; font-weight: 600; }
+
+footer { border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13.5px; padding: 22px 0 30px; background: var(--card); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
+footer a { color: var(--ink-2); }
+
+@media (min-width: 760px) {
+  .hero { grid-template-columns: 1fr 300px; padding-top: 64px; padding-bottom: 36px; }
+  .hero h1 { font-size: 44px; }
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  .trio { grid-template-columns: repeat(3, 1fr); }
+}
