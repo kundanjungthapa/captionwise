@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaptionWise</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+  /* Same tokens as the Google Docs sidebar (redesign v5). Night follows Office's theme. */
+  :root { --page: #F5F6F8; --card: #FFFFFF; --line: #E8EAED; --line-2: #F1F2F4; --soft: #F6F7F9; --field: #DADDE2;
+    --ink: #2B2D31; --ink-2: #5B606A; --ink-3: #8D929B; --blue: #2A72D0; --blue-soft: #EDF3FC; --blue-line: #C9DBF4; --on-blue: #FFF;
+    --green: #2F7D5B; --green-soft: #EEF6F2; --green-line: #CFE6DA; --amber: #9A6206; --amber-dot: #D9921C; --amber-soft: #FFF8EB;
+    --red: #B3412E; --red-dot: #D2533D; --font: 'DM Sans', 'Segoe UI', Arial, sans-serif; }
+  body.dark { --page: #16171A; --card: #1E2024; --line: #2D3036; --line-2: #272A2F; --soft: #25282D; --field: #393D44;
+    --ink: #E7E8EB; --ink-2: #AEB2B9; --ink-3: #7D828B; --blue: #6AA5EE; --blue-soft: #1C283A; --blue-line: #2E4565; --on-blue: #0F1620;
+    --green: #67B892; --green-soft: #18261F; --green-line: #284234; --amber: #E2AE55; --amber-dot: #E2AE55; --amber-soft: #2A2316;
+    --red: #EC8573; --red-dot: #EC8573; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 12.5px/18px var(--font); color: var(--ink); background: var(--page); }
+  .top { position: sticky; top: 0; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 12px; display: flex;
+    align-items: center; gap: 8px; z-index: 2; }
+  .top img { width: 20px; height: 20px; }
+  .top b { font-weight: 600; font-size: 13.5px; }
+  .top .ver { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+  main { padding: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  h2 { margin: 0; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .hs { font-size: 11.5px; line-height: 16px; color: var(--ink-3); margin: 1px 0 10px; }
+  .pillc { font-size: 10.5px; line-height: 16px; padding: 0 6px; border-radius: 8px; font-weight: 600; background: var(--amber-soft); color: var(--amber); }
+  .pillc:empty { display: none; }
+  .btn { height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--field); background: var(--card); color: var(--ink);
+    font: 500 12.5px var(--font); cursor: pointer; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); width: 100%; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .iss, .r { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line-2); font-size: 12px; line-height: 16px; }
+  .iss:first-child, .r:first-child { border-top: 0; }
+  .iss .t { flex: 1; min-width: 0; word-break: break-word; }
+  .iss .m { display: block; font-size: 11px; color: var(--ink-3); }
+  .iss s { color: var(--ink-3); }
+  .go { font: 500 11.5px var(--font); color: var(--blue); padding: 1px 8px; border: 1px solid var(--blue-line); border-radius: 6px;
+    background: var(--blue-soft); cursor: pointer; white-space: nowrap; }
+  .d { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-top: 4px; }
+  .dr { background: var(--red-dot); } .da { background: var(--amber-dot); } .dok { background: var(--green); }
+  .r { cursor: pointer; align-items: center; }
+  .r .d { margin-top: 0; }
+  .r .c { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic; }
+  .okline { background: var(--green-soft); border: 1px solid var(--green-line); border-radius: 8px; padding: 8px 10px; color: var(--green); font-size: 12px; }
+  .note { background: var(--soft); border-radius: 8px; padding: 10px; color: var(--ink-2); font-size: 12px; line-height: 17px; }
+  .more { font-size: 11.5px; color: var(--ink-3); padding-top: 8px; display: flex; justify-content: space-between; }
+  .link { border: 0; background: none; color: var(--blue); font: 500 11.5px var(--font); cursor: pointer; padding: 0; }
+  .status { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 8px 12px; font-size: 11.5px;
+    color: var(--ink-2); min-height: 34px; }
+  .status.bad { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="top"><img src="assets/icon-32.png" alt=""><b>CaptionWise</b><span class="ver" id="ver"></span></div>
+<main>
+  <section class="card">
+    <h2>Document check<span class="pillc" id="count"></span></h2>
+    <div class="hs" id="sub">Checks numbering, style and position. Nothing in the document changes.</div>
+    <div id="issues"></div>
+    <button class="btn primary" id="btnCheck" style="margin-top:8px">Check document</button>
+  </section>
+  <section class="card">
+    <h2>All captions</h2>
+    <div class="hs" id="allSub">Appear here after a check</div>
+    <div id="all"></div>
+  </section>
+  <div class="note">This early Word version checks only. Adding captions, Fix all, lists and styles follow, as in the
+    Google Docs version.</div>
+</main>
+<div class="status" id="status">Loading…</div>
+
+<script src="core/Profiles.js"></script>
+<script src="core/CaptionPlan.js"></script>
+<script src="WordAdapter.js"></script>
+<script>
+(function () {
+  // ---- Tunables -------------------------------------------------------------------------------------------
+  var VERSION = '0.1.0';     // keep in step with package.json and manifest.xml
+  var PAGE_SIZE = 10;        // issues and captions drawn at a time
+  var OPTIONS = { fixPlacement: true, insertMissing: false };
+
+  var last = null;           // { blocks, paraOf, plan, settings }
+  var shownIssues = PAGE_SIZE, shownAll = PAGE_SIZE;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function status(text, bad) { $('status').textContent = text; $('status').className = 'status' + (bad ? ' bad' : ''); }
+  function fail(e) { status((e && e.message) || String(e), true); $('btnCheck').disabled = false; }
+
+  function issues(plan) {
+    var out = [];
+    plan.errors.forEach(function (e) { out.push({ sev: 'dr', t: esc(e.message), m: 'Fix this first', at: e.at }); });
+    plan.entries.forEach(function (e) {
+      var at = e.captionIndex !== null ? e.captionIndex : e.itemIndex;
+      if (e.status === 'missing') out.push({ sev: 'dr', t: 'A ' + (e.kind === 'table' ? 'table' : 'picture') + ' with no caption', m: 'Not captioned', at: at });
+      else if (e.status === 'orphan') out.push({ sev: 'da', t: '<i>' + esc(e.oldText) + '</i>', m: 'Not next to a table or picture', at: at });
+      else if (e.status === 'fix') {
+        var why = e.reasons.filter(function (r) { return r !== 'untagged'; }).map(function (r) {
+          return { number: 'renumber', style: 'restyle', placement: 'move', 'placement-kept': 'wrong side' }[r] || r; });
+        if (!why.length) return; // only untagged: nothing the user would see changes
+        out.push({ sev: 'dr', t: (e.oldText !== e.newText ? '<s>' + esc(e.oldText) + '</s><br>' : '') + '<b>' + esc(e.newText) + '</b>',
+          m: why.join(', ').replace(/^./, function (c) { return c.toUpperCase(); }), at: at });
+      }
+    });
+    plan.warnings.forEach(function (w) { out.push({ sev: 'da', t: esc(w.message), m: 'Worth a look', at: w.at }); });
+    return out;
+  }
+
+  function render() {
+    var list = issues(last.plan);
+    var red = list.filter(function (x) { return x.sev === 'dr'; }).length;
+    $('count').textContent = list.length ? String(list.length) : '';
+    $('sub').textContent = list.length ? [red ? red + ' to fix' : '', list.length - red ? (list.length - red) + ' worth a look' : ''].filter(Boolean).join(' · ')
+      : 'Checked. Nothing in the document changed.';
+    var m = last.plan.summary;
+    $('issues').innerHTML = !list.length
+      ? (m.table + m.figure ? '<div class="okline">All ' + (m.table + m.figure) + ' captions are numbered, styled and placed.</div>'
+        : '<div class="note">No tables or pictures found yet.</div>')
+      : list.slice(0, shownIssues).map(function (x) {
+        return '<div class="iss"><span class="d ' + x.sev + '"></span><span class="t">' + x.t + '<span class="m">' + esc(x.m) + '</span></span>' +
+          (x.at != null ? '<button class="go" data-at="' + x.at + '">Go to</button>' : '') + '</div>';
+      }).join('') + (list.length > shownIssues ? '<div class="more"><span>Showing ' + shownIssues + ' of ' + list.length +
+        '</span><button class="link" data-more="issues">Show ' + PAGE_SIZE + ' more</button></div>' : '');
+    var entries = last.plan.entries;
+    $('allSub').textContent = entries.length + ' tables and pictures';
+    $('all').innerHTML = entries.slice(0, shownAll).map(function (e) {
+      var at = e.captionIndex !== null ? e.captionIndex : e.itemIndex;
+      var dot = e.status === 'missing' ? 'dr' : (e.status === 'ok' || (e.reasons.length === 1 && e.reasons[0] === 'untagged')) ? 'dok' : 'da';
+      return '<div class="r" data-at="' + at + '"><span class="d ' + dot + '"></span><span class="c">' +
+        esc(e.newText || ('A ' + (e.kind === 'table' ? 'table' : 'picture') + ' with no caption')) + '</span></div>';
+    }).join('') + (entries.length > shownAll ? '<div class="more"><span>Showing ' + shownAll + ' of ' + entries.length +
+      '</span><button class="link" data-more="all">Show ' + PAGE_SIZE + ' more</button></div>' : '');
+  }
+
+  function check() {
+    $('btnCheck').disabled = true;
+    status('Reading the document…');
+    var t0 = Date.now();
+    Word.run(async function (context) {
+      var doc = await readDocument(context);
+      var settings = resolveSettings({ profileId: 'document', overrides: {} }, doc.normal);
+      var r = blocksFromParagraphs(doc.records, settings);
+      last = { blocks: r.blocks, paraOf: r.paraOf, plan: planCaptions(r.blocks, settings, OPTIONS), settings: settings };
+      shownIssues = PAGE_SIZE; shownAll = PAGE_SIZE;
+      render();
+      status('Checked ' + doc.records.length + ' paragraphs in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s.' +
+        (doc.normal.source === 'fallback' ? ' Normal style not readable here; using ' + doc.normal.fontFamily + ' ' + doc.normal.fontSize + '.' : ''));
+      $('btnCheck').disabled = false;
+      $('btnCheck').textContent = 'Check again';
+    }).catch(fail);
+  }
+
+  /** Selects the paragraph where block `at` starts. The document may have changed since the check. */
+  function goTo(at) {
+    var para = last.paraOf[at];
+    Word.run(async function (context) {
+      var ps = context.document.body.paragraphs;
+      ps.load('items');
+      await context.sync();
+      if (para >= ps.items.length) throw new Error('The document has changed since the check. Press Check again.');
+      ps.items[para].select();
+      await context.sync();
+      status('Selected in the document.');
+    }).catch(fail);
+  }
+
+  document.addEventListener('click', function (ev) {
+    var m = ev.target.closest('[data-more]');
+    if (m) { if (m.dataset.more === 'issues') shownIssues += PAGE_SIZE; else shownAll += PAGE_SIZE; render(); return; }
+    var g = ev.target.closest('[data-at]');
+    if (g && last) goTo(Number(g.dataset.at));
+  });
+  $('btnCheck').addEventListener('click', check);
+  $('ver').textContent = 'v' + VERSION + ' preview';
+
+  Office.onReady(function (info) {
+    if (info.host !== Office.HostType.Word) { status('CaptionWise runs inside Microsoft Word.', true); $('btnCheck').disabled = true; return; }
+    if (!Office.context.requirements.isSetSupported('WordApi', '1.3')) { status('This Word is too old for CaptionWise (needs Word API 1.3).', true); return; }
+    try {
+      var theme = Office.context.officeTheme;
+      if (theme && theme.bodyBackgroundColor && parseInt(theme.bodyBackgroundColor.slice(1, 3), 16) < 96) document.body.classList.add('dark');
+    } catch (e) { /* older Word: keep day */ }
+    status('Ready. Press Check document.');
+  });
+})();
+</script>
+</body>
+</html>
