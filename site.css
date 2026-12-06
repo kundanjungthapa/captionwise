@@ -67,3 +67,6 @@ footer a { color: var(--ink-2); }
   .cards { grid-template-columns: repeat(3, 1fr); }
   .trio { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Tutorial video on the home page */
+.video { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #eef3fb; }
